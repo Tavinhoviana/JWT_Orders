@@ -1,71 +1,55 @@
 from . user_repository import UserRepository
 from src.models.settings.db_connection_handler import db_connection_handler
-# from unittest.mock import Mock
+from unittest.mock import Mock
 
-# class MockCursor:
-#     def __init__(self) -> None:
-#         self.execute = Mock()
-#         self.fetchone = Mock()
+class MockCursor:
+    def __init__(self) -> None:
+        self.execute = Mock()
+        self.fetchone = Mock()
 
-# class MockConnection:
-#     def __init__(self):
-#         self.cursor = Mock(return_value=MockCursor()) 
-#         self.commit = Mock()
+class MockConnection:
+    def __init__(self):
+        self.cursor = Mock(return_value=MockCursor()) 
+        self.commit = Mock()
 
-def test_registry_and_get_user():
-    db_connection_handler.connect()
-    conn = db_connection_handler.get_connection()
-    repo = UserRepository(conn)
+def test_registry():
 
-    username = "Otavio"
-    password = "Viana"
+    username = "Maria"
+    password = "Silva"
 
-    # mock_connection = MockConnection()
-    # repo = UserRepository(mock_connection)
+    mock_connection = MockConnection()
+    repo = UserRepository(mock_connection)
 
     repo.registry_user(username, password)
-    user = repo.get_user_by_username(username)
 
-    assert user is not None
-    assert user[1] == username
-    
-    # cursor = mock_connection.cursor.return_value
+    cursor = mock_connection.cursor.return_value
 
-    # assert "INSERT INTO users" in cursor.execute.call_args[0][0]
-    # assert "(username, password, balance)" in cursor.execute.call_args[0][0]
-    # assert cursor.execute.call_args[0][1] == (username, password, 0)
+    sql = cursor.execute.call_args[0][0]
+    params = cursor.execute.call_args[0][1]
 
-# def test_edit_balance():
-#     user_id = 234
-#     balance = 1500.54
+    assert "INSERT INTO users" in sql
+    assert "(username, password)" in sql
+    assert "VALUES" in sql
 
-#     mock_connection = MockConnection()
-#     repo = UserRepository(mock_connection)
+    assert params[0] == username
+    assert params[1] != password
+    assert isinstance(params[1], str)
 
-#     repo.edit_balance(user_id, balance)
+    mock_connection.commit.assert_called_once()
 
-#     cursor = mock_connection.cursor.return_value
+def test_get_user_by_username():
+    username = "Meu Nome"
 
-#     assert "SET balance = ?" in cursor.execute.call_args[0][0]
-#     assert "UPDATE users" in cursor.execute.call_args[0][0]
-#     assert "WHERE id = ?" in cursor.execute.call_args[0][0]
-#     assert cursor.execute.call_args[0][1] == (balance, user_id)
+    mock_connection = MockConnection()
+    repo = UserRepository(mock_connection)
 
-#     mock_connection.commit.assert_called_once()
+    repo.get_user_by_username(username)
 
-# def test_get_user_by_username():
-#     username = "Meu Nome"
+    cursor = mock_connection.cursor.return_value
 
-#     mock_connection = MockConnection()
-#     repo = UserRepository(mock_connection)
+    assert "SELECT id, username, password" in cursor.execute.call_args[0][0]
+    assert "FROM users" in cursor.execute.call_args[0][0]
+    assert "WHERE username = ?" in cursor.execute.call_args[0][0]
+    assert cursor.execute.call_args[0][1] == (username,)
 
-#     repo.get_user_by_username(username)
-
-#     cursor = mock_connection.cursor.return_value
-
-#     assert "SELECT id, username, password" in cursor.execute.call_args[0][0]
-#     assert "FROM users" in cursor.execute.call_args[0][0]
-#     assert "WHERE username = ?" in cursor.execute.call_args[0][0]
-#     assert cursor.execute.call_args[0][1] == (username,)
-
-#     cursor.fetchone.assert_called_once()
+    cursor.fetchone.assert_called_once()
