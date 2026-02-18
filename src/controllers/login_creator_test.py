@@ -23,4 +23,4 @@ def test_create_with_wrong_password():
     login_creator = LoginCreator(MockUserRepository())
 
     with pytest.raises(Exception):
-        login_creator.create(username, password)
+        login_creator.create(username, wrong_password)
