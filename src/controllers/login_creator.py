@@ -2,6 +2,8 @@ from typing import Dict, Tuple
 from src.models.interface.user_repository import UserRepositoryInterface
 from src.drivers.jwt_handler import JWTHandler
 from src.drivers.password_handler import PasswordHandler
+from src.errors.types.http_not_found import HttpNotFoundError
+from src.errors.types.http_bad_request import HttpBadRequestError
 from .interfaces.login_creator import LoginCreatorInterface
 
 class LoginCreator(LoginCreatorInterface):
@@ -22,14 +24,14 @@ class LoginCreator(LoginCreatorInterface):
     def find_user(self, username: str) -> Tuple[int, str, str]:
         user = self.__user_repository.get_user_by_username(username)
         if not user:
-            raise Exception('User not found')
+            raise HttpNotFoundError('User not found')
         
         return user
 
     def verify_correct_password(self, password: str, hashed_password: str) -> None:
         is_passowrd_correct = self.__password_handler.check_password(password, hashed_password)
         if not is_passowrd_correct:
-            raise Exception('Incorrect password')
+            raise HttpBadRequestError('Incorrect password')
 
     def create_jwt_token(self, user_id: int) -> str:
         payload = {
