@@ -1,25 +1,24 @@
-from src.controllers.interfaces.login_creator import LoginCreatorInterface
 from src.views.http_types.http_request import HttpRequest
 from src.views.http_types.http_response import HttpResponse
-from src.errors.types.http_bad_request import HttpBadRequestError
-from .interfaces.view_interface import ViewInterface
+from src.views.interfaces.view_interface import ViewInterface
+from src.controllers.login_creator import LoginCreator
+from src.errors.error_handler import handle_errors
 
 class LoginCreatorView(ViewInterface):
-    def __init__(self, controller: LoginCreatorInterface):
-        self.controller = controller
+    def __init__(self, controller: LoginCreator):
+        self._controller = controller
 
-    def handle(self, request: HttpRequest) -> HttpResponse:
-        username = request.body.get('username')
-        password = request.body.get('password')
-        self.__validate_inputs(username, password)
-
-        response = self.controller.create(username, password)
-        return HttpResponse(body={ "data": response }, status_code=200)
-
-    def __validate_inputs(self, username: any, password: any) -> None:
-        if (
-            not username
-            or not password
-            or not isinstance(username, str)
-            or not isinstance(password, str)
-        ):  raise HttpBadRequestError('Invalid input')
+    def handle(self, http_request: HttpRequest) -> HttpResponse:
+        try:
+            body = http_request.body
+            username = body.get("username")
+            password = body.get("password")
+            
+            response = self._controller.login(username, password)
+            
+            return HttpResponse(
+                status_code=200,
+                body=response
+            )
+        except Exception as exception:
+            return handle_errors(exception)

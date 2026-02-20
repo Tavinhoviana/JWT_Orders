@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 class OrderRepositoryInterface(ABC):
     
@@ -12,5 +12,5 @@ class OrderRepositoryInterface(ABC):
         pass
     
     @abstractmethod
-    def get_order_by_id(self, order_id: int, user_id: int) -> Dict[str, Any]:
+    def get_order_by_id(self, order_id: int, user_id: int) -> Optional[Dict[str, Any]]:
         pass
