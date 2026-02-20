@@ -1,25 +1,12 @@
-from typing import Dict
 import jwt
-from datetime import datetime, timedelta, timezone
-from src.configs.jwt_configs import jwt_infos
+from datetime import datetime, timedelta
+from src.configs.jwt_configs import jwt_configs
 
-class JWTHandler:
-    def create_jwt_token(self, body: Dict = {}) -> str:
-        token = jwt.encode(
-            payload={
-                "exp": datetime.now(timezone.utc) + timedelta(hours=int(jwt_infos["JWT_HOURS"])),
-                "email": body.get("email", "otavio_vms@hotmail.com"),
-                **body
-            },
-            key=jwt_infos["KEY"],
-            algorithm=jwt_infos["ALGORITHM"]
-        )
-        return token
+class JwtHandler:
+    def create_token(self, data: dict) -> str:
+        expiration = datetime.utcnow() + timedelta(minutes=jwt_configs["expiration_minutes"])
+        payload = {**data, "exp": expiration}
+        return jwt.encode(payload, jwt_configs["secret_key"], algorithm=jwt_configs["algorithm"])
     
-    def decode_jwt_token(self, token: str) -> Dict:
-        token_information = jwt.decode(
-            token,
-            key=jwt_infos["KEY"],
-            algorithms=jwt_infos["ALGORITHM"]
-        )
-        return token_information
+    def decode_token(self, token: str) -> dict:
+        return jwt.decode(token, jwt_configs["secret_key"], algorithms=[jwt_configs["algorithm"]])

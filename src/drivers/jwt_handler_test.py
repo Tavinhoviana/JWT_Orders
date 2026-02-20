@@ -1,14 +1,14 @@
-from .jwt_handler import JWTHandler
+from .jwt_handler import JwtHandler  
 
 def test_jwt_handle():
-    jwt_handler = JWTHandler()
+    jwt_handler = JwtHandler()
     body = {
         "username": "otavio",
         "email": "sei la"
     }
 
-    token = jwt_handler.create_jwt_token(body)
-    token_informations = jwt_handler.decode_jwt_token(token)
+    token = jwt_handler.create_token(body)
+    token_informations = jwt_handler.decode_token(token)
 
     assert token is not None
     assert isinstance(token, str)
